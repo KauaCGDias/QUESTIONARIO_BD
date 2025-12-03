@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Questionário PostgreSQL</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        padding: 20px;
+    }
+    h1 {
+        text-align: center;
+    }
+    .question {
+        background: #fff;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        box-shadow: 0 0 5px #ccc;
+    }
+    .correct {
+        background: #c8f7c5;
+    }
+    .incorrect {
+        background: #f7c5c5;
+    }
+    button {
+        display: block;
+        margin: 20px auto;
+        padding: 12px 25px;
+        font-size: 18px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<h1>Questionário sobre PostgreSQL</h1>
+
+<form id="quiz"></form>
+
+<button type="button" onclick="checkAnswers()">Finalizar</button>
+
+<script>
+const questions = [
+    {
+        q: "1. O PostgreSQL é amplamente utilizado em ambientes corporativos e acadêmicos. Essa popularidade se deve ao fato de que ele é:",
+        a: [
+            "Um SGBD fechado com suporte exclusivo para sistemas pagos",
+            "Um sistema operacional especializado em gerenciamento de servidores",
+            "Um SGBD relacional open source, robusto e compatível com o padrão SQL",
+            "Uma ferramenta de edição de dados voltada apenas para iniciantes"
+        ],
+        c: 2
+    },
+    {
+        q: "2. O cumprimento do padrão ANSI SQL pelo PostgreSQL é importante porque:",
+        a: [
+            "Permite que consultas funcionem apenas no PostgreSQL",
+            "Garante compatibilidade e portabilidade de comandos SQL entre diferentes SGBDs",
+            "Impede o uso de extensões personalizadas",
+            "Restringe o uso do banco somente a sistemas Linux"
+        ],
+        c: 1
+    },
+    {
+        q: "3. O PostgreSQL é conhecido por sua alta extensibilidade. Isso significa que:",
+        a: [
+            "Ele funciona apenas com os tipos de dados já definidos pelo sistema",
+            "Desenvolvedores podem criar funções, gatilhos e tipos personalizados conforme a necessidade",
+            "A instalação de extensões é proibida para garantir segurança",
+            "O banco só armazena dados simples, como números e textos"
+        ],
+        c: 1
+    },
+    {
+        q: "4. Na arquitetura cliente-servidor utilizada pelo PostgreSQL, o servidor tem como responsabilidade:",
+        a: [
+            "Apenas receber os comandos SQL e repassar para o cliente",
+            "Processar comandos SQL, gerenciar bancos e armazenar todos os dados",
+            "Interpretar mensagens visuais enviadas pelo pgAdmin",
+            "Criar interfaces gráficas automaticamente"
+        ],
+        c: 1
+    },
+    {
+        q: "5. Ferramentas como o pgAdmin são essenciais no uso do PostgreSQL porque:",
+        a: [
+            "Elas substituem completamente a linguagem SQL",
+            "Facilitam a administração visual e tornam o gerenciamento mais acessível",
+            "Impõem que o usuário utilize apenas comandos em terminal",
+            "São obrigatórias para instalar e configurar o SGBD"
+        ],
+        c: 1
+    },
+    {
+        q: "6. A comunicação entre cliente e servidor no PostgreSQL ocorre quando o cliente envia comandos SQL. Esse processo é importante porque:",
+        a: [
+            "Sem o envio, o servidor não poderia executar consultas ou alterações nos dados",
+            "O cliente é responsável por armazenar diretamente os dados",
+            "O servidor depende do cliente para interpretar o SQL",
+            "O cliente deve converter SQL em código binário antes do envio"
+        ],
+        c: 0
+    },
+    {
+        q: "7. Durante a criação de um banco no PostgreSQL, definir a codificação (como UTF-8) é essencial porque:",
+        a: [
+            "Determina a aparência gráfica do pgAdmin",
+            "Controla o modo como caracteres e símbolos serão armazenados e interpretados",
+            "Impede o uso de idiomas diferentes no banco",
+            "Define automaticamente o tamanho máximo das tabelas"
+        ],
+        c: 1
+    },
+    {
+        q: "8. As tabelas são elementos fundamentais em bancos de dados relacionais porque:",
+        a: [
+            "Armazenam dados estruturados em linhas e colunas, permitindo organização e consultas eficientes",
+            "Servem apenas para criar índices",
+            "São utilizadas exclusivamente para armazenar arquivos",
+            "Não permitem armazenar chaves primárias"
+        ],
+        c: 0
+    },
+    {
+        q: "9. A chave primária de uma tabela tem como principal função:",
+        a: [
+            "Permitir valores duplicados",
+            "Impedir a criação de relacionamentos",
+            "Identificar de forma única cada registro da tabela",
+            "Armazenar arquivos externos no banco"
+        ],
+        c: 2
+    },
+    {
+        q: "10. Em um banco de dados PostgreSQL, o schema é importante porque:",
+        a: [
+            "É o local onde ficam apenas os backups",
+            "Agrupa logicamente tabelas, funções e outros objetos relacionados",
+            "Impede que novas tabelas sejam criadas",
+            "Determina quais usuários terão acesso ao sistema operacional"
+        ],
+        c: 1
+    },
+    {
+        q: "11. Dados avançados, como dados espaciais, são úteis porque:",
+        a: [
+            "Permitem análises de localização e mapas, ampliando as capacidades do banco",
+            "Substituem completamente dados numéricos",
+            "Aumentam o tamanho dos arquivos sem necessidade",
+            "Só funcionam em sistemas de geolocalização muito simples"
+        ],
+        c: 0
+    },
+    {
+        q: "12. Dados temporais são utilizados em aplicações modernas porque:",
+        a: [
+            "Armazenam textos em vários idiomas",
+            "Representam informações sobre datas, horários e séries históricas",
+            "Substituem a necessidade de chaves primárias",
+            "Permitem armazenar imagens em alta resolução"
+        ],
+        c: 1
+    },
+    {
+        q: "13. Uma das vantagens mais destacadas do PostgreSQL é sua segurança avançada, que:",
+        a: [
+            "Impede o uso de criptografia para garantir velocidade",
+            "Permite controle de acesso detalhado e proteção dos dados",
+            "Evita que múltiplos usuários usem o sistema ao mesmo tempo",
+            "Remove automaticamente permissões de administradores"
+        ],
+        c: 1
+    },
+    {
+        q: "14. Dados espaciais são amplamente utilizados em sistemas de geolocalização. Eles permitem:",
+        a: [
+            "Criar mapas e representar coordenadas geográficas de forma precisa",
+            "Armazenar apenas textos simples",
+            "Gerar vídeos automaticamente",
+            "Criar funções matemáticas internas"
+        ],
+        c: 0
+    },
+    {
+        q: "15. O PostgreSQL é considerado uma escolha versátil porque atende:",
+        a: [
+            "Apenas pequenos projetos escolares",
+            "Somente aplicações de alto desempenho",
+            "Desde projetos acadêmicos até grandes sistemas corporativos",
+            "Apenas sistemas de comércio eletrônico"
+        ],
+        c: 2
+    }
+];
+
+// Gera automaticamente as questões
+let html = "";
+questions.forEach((item, index) => {
+    html += `<div class='question' id='q${index}'>
+                <p><strong>${item.q}</strong></p>`;
+    item.a.forEach((alt, i) => {
+        html += `<label><input type="radio" name="q${index}" value="${i}"> ${alt}</label><br>`;
+    });
+    html += `</div>`;
+});
+document.getElementById("quiz").innerHTML = html;
+
+function checkAnswers() {
+    questions.forEach((item, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        const div = document.getElementById(`q${index}`);
+
+        if (!selected || parseInt(selected.value) !== item.c) {
+            div.classList.add("incorrect");
+        } else {
+            div.classList.add("correct");
+        }
+    });
+}
+</script>
+
+</body>
+</html>
